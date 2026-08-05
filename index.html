@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discount Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%
+);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+        }
+
+        .result {
+            display: none;
+            margin-bottom: 15px;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .discount-amount {
+            color: #e74c3c;
+        }
+
+        .final-amount {
+            color: #27ae60;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Discount Calculator</h1>
+        
+        <div class="input-group">
+            <label for="originalAmount">Original Amount ($)</label>
+            <input 
+                type="number" 
+                id="originalAmount" 
+                placeholder="Enter the original price"
+                min="0"
+                step="0.01"
+            >
+        </div>
+
+        <div class="input-group">
+            <label for="discountPercent">Discount Percentage (%)</label>
+            <input 
+                type="number" 
+                id="discountPercent" 
+                placeholder="Enter discount percentage"
+                min="0"
+                max="100"
+                step="0.01"
+            >
+        </div>
+
+        <button onclick="calculateDiscount()">Calculate Discount</button>
+
+        <div class="error" id="errorMessage"></div>
+
+        <div class="result-section">
+            <div class="result" id="discountAmountResult">
+                <div class="result-label">Discount Amount:</div>
+                <div class="result-value discount-amount" id="discountAmount">$0.00</div>
+            </div>
+
+            <div class="result" id="finalAmountResult">
+                <div class="result-label">New Amount:</div>
+                <div class="result-value final-amount" id="finalAmount">$0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateDiscount() {
+            // Get the input values
+            const originalAmount = parseFloat(document.getElementById('originalAmount').value);
+            const discountPercent = parseFloat(document.getElementById('discountPercent').value);
+            
+            // Get error message element
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // Validate inputs
+            if (isNaN(originalAmount) || originalAmount < 0) {
+                errorMessage.textContent = 'Please enter a valid original amount';
+                errorMessage.classList.add('show');
+                hideResults();
+                return;
+            }
+            
+            if (isNaN(discountPercent) || discountPercent < 0 || discountPercent > 100) {
+                errorMessage.textContent = 'Please enter a discount percentage between 0 and 100';
+                errorMessage.classList.add('show');
+                hideResults();
+                return;
+            }
+            
+            // Clear error message
+            errorMessage.classList.remove('show');
+            
+            // Calculate the discount amount and final amount
+            const discountAmount = originalAmount * (discountPercent / 100);
+            const finalAmount = originalAmount - discountAmount;
+            
+            // Display the results
+            document.getElementById('discountAmount').textContent = '$' + discountAmount.toFixed(2);
+            document.getElementById('finalAmount').textContent = '$' + finalAmount.toFixed(2);
+            
+            // Show result sections
+            document.getElementById('discountAmountResult').classList.add('show');
+            document.getElementById('finalAmountResult').classList.add('show');
+        }
+        
+        function hideResults() {
+            document.getElementById('discountAmountResult').classList.remove('show');
+            document.getElementById('finalAmountResult').classList.remove('show');
+        }
+        
+        // Allow pressing Enter to calculate
+        document.getElementById('originalAmount').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calculateDiscount();
+        });
+        
+        document.getElementById('discountPercent').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calculateDiscount();
+        });
+    </script>
+</body>
+</html>
